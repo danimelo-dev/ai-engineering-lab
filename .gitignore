@@ -1,0 +1,6 @@
+/context/private/
+/.env
+/.env.*
+/.codex/
+/.aws/
+.DS_Store
