@@ -1,5 +1,7 @@
 # Stripe Webhook Assistant — Corpus Sources
 
+[Chapter guide](../../learning/chapter-01-project-scope-service-boundaries-and-rag-orchestration/README.md) · [Question categories](project-spec.md#user-question-categories) · [Study references](../../learning/chapter-01-project-scope-service-boundaries-and-rag-orchestration/README.md#reading-sources)
+
 One documentation page counts as one document. The proposed corpus contains 30 public Stripe documentation pages.
 
 ## Webhook setup
@@ -43,3 +45,19 @@ One documentation page counts as one document. The proposed corpus contains 30 p
 - [The PaymentIntent object](https://docs.stripe.com/api/payment_intents/object)
 - [Retrieve a PaymentIntent](https://docs.stripe.com/api/payment_intents/retrieve)
 - [Fulfill orders with Checkout events](https://docs.stripe.com/checkout/fulfillment?payment-ui=embedded-form)
+
+[How to check a source](../../learning/chapter-01-project-scope-service-boundaries-and-rag-orchestration/02-project-scope.md#choose-a-corpus) · [Project overview](../README.md)
+
+## Reusable Knowledge
+
+**Concept:** A source list records the documents a search system can use.
+
+**Why:** The list lets another engineer check coverage and reproduce a search experiment.
+
+**How:** Define a document unit, remove duplicate links, and group sources by user task. For repeatable tests, record a version or snapshot when collecting content.
+
+**Example:** Two anchors on the same page can identify different passages in one document.
+
+**Key Takeaway:** A document count and a passage count measure different things.
+
+**Physical notebook:** Write one document-counting rule. Save the links in the repository.
