@@ -29,6 +29,8 @@ Mastery levels are recognition, explanation, implementation, and application. Us
 
 ## Handbook review
 
+For each quick reference topic, write one sentence a reader can recall, link the lesson and practice, and cite the relevant source section or the local exercise or decision that introduced the rule. Link assigned readings to the journal when there is evidence of study. Preview the rendered index and check the last row of every table as well as its links.
+
 Use [Chapter 1](../learning/chapter-01-project-scope-service-boundaries-and-rag-orchestration/README.md) as a working example. A reader should be able to follow an idea from its source to a decision and test it without the chat.
 
 - **Start:** Create the chapter README from the [guide template](../learning/templates/chapter-guide.md). Link it in the [reading path](../learning/README.md). State prerequisites, time, and what the reader should be able to do.

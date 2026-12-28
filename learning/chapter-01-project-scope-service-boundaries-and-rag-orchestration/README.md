@@ -63,7 +63,19 @@ The journal preserves first attempts, learning support, and corrections. The pro
 
 ## Reading sources
 
-The chapter and task order come from the [roadmap](../../roadmap/roadmap.md). The following public sources support the explanations and examples. Exact thresholds and hand-scored rankings are local project decisions. For a new edition of a source, check the named section and keep the original link with the study date.
+Use the roadmap list to find assigned materials and the lesson sources to check individual claims. The [project specification](../../projects/stripe-webhook-assistant/project-spec.md#initial-success-criteria) explains how this assistant counts facts, scores citations and handles missing evidence. The proposed targets come from the project exercises. The hand-scored examples use simulated results.
+
+### Career Forge materials
+
+The [roadmap](../../roadmap/roadmap.md) lists these three resources. The journal records the sections used in the exercises.
+
+| Roadmap resource | What to look for | Related study record |
+| --- | --- | --- |
+| [Azure AI Search tutorial](https://learn.microsoft.com/en-us/azure/search/tutorial-rag-build-solution-maximize-relevance) | The tutorial now opens the sample repository. In [Notebook 3](https://github.com/Azure-Samples/azure-search-classic-rag/blob/main/3-search-and-generate-answers.ipynb), follow the search results into the prompt. | [Search to answer](../journal/chapter-01/01-rag-and-scope.md#how-the-model-gets-its-evidence) |
+| [OpenAI API platform](https://platform.openai.com/overview?country=231) | Use the platform overview to find API documentation. The evaluation exercise used the specific [evaluation guide](https://developers.openai.com/api/docs/guides/evaluation-best-practices/#design-your-eval-process). | [Evaluation design](../journal/chapter-01/02-evaluation-and-retrieval.md#2026-12-26--step-3b-design-the-evaluation-process) |
+| [Day 29 · Enterprise RAG and MCP](https://www.youtube.com/watch?v=lWClsIw9gN8) | Roadmap video on system design. | No viewing notes recorded. |
+
+### Sources used in the lessons
 
 | Source and section | What it supports |
 | --- | --- |
