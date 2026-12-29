@@ -18,6 +18,17 @@ Local checks record the learner's work and any assistance. For the teaching sequ
 - [Step 4 — Partial evidence](#step-4--partial-evidence)
 - [Step 4 — Correct partial answer rate](#step-4--correct-partial-answer-rate)
 - [Step 4 — Response latency](#step-4--response-latency)
+- [Timing recall](#timing-recall)
+- [Step 4 · p95 latency](#p95-latency)
+- [Stage 3 · Reading a latency target](#latency-target-reading)
+- [Stage 3 · Understanding the timer](#understanding-the-timer)
+- [Stage 3 · Comparing latency targets](#comparing-latency-targets)
+- [Stage 3 · Drafting a latency target](#drafting-a-latency-target)
+- [Stage 3 · Choose a test sample](#choosing-a-test-sample)
+- [Stage 3 · Choose the question mix](#choosing-the-question-mix)
+- [Stage 3 · Test conditions](#reviewing-test-conditions)
+- [Stage 3 · Score one run · Local pass](#latency-run-review)
+- [Stage 3 · Final specification review · Pending](#final-specification-review)
 
 ## Step 1 — RAG evaluation fundamentals
 
@@ -410,5 +421,290 @@ After the [mentor-assisted exercise](02-evaluation-and-retrieval.md), the learne
 
 **Physical notebook:** Use the [existing timeline](03-abstention-and-latency.md#types-of-latency). Add just one label for the final user-visible event.
 
+## Timing recall
+
+**2026-12-28 · Step 4 · Local review**
+
+**Explain and apply: Pass.** In the [six-second simulation](03-abstention-and-latency.md#simulated-timeline), the learner correctly chose submission and visible completion with citations, calculated 6 − 0 = 6 s and explained the 5 s still hidden at first display. The answer distinguishes progress from completion.
+
+**Assistance:** The mentor supplied the timeline and had previously explained the rule. The learner gave both answers without a calculation hint. The mentor prepared the Mermaid diagram after the response.
+
+**Implementation and live testing: Not demonstrated.** This was a paper exercise. [Next review](../../chapter-01-project-scope-service-boundaries-and-rag-orchestration/05-success-criteria.md#reading-p95) on the next response will check the rank, units, coverage and interpretation of a slow request.
+
+### Reusable Knowledge
+
+**Concept:** Each completed request has one duration for a given pair of events.
+
+**Why:** Treating intermediate milestones as separate requests changes the distribution.
+
+**How:** Label the timestamps for one request and keep only the chosen interval for that metric.
+
+**Example:** A progress bar shows several updates during one upload. Record one upload duration.
+
+**Key Takeaway:** Count the requests before calculating a percentile.
+
+**Physical notebook:** Use the [existing timeline](03-abstention-and-latency.md#simulated-timeline) and label the whole interval once.
+
+## p95 latency
+
+**2026-12-28 · Chapter 1 · Step 4 · Stage 2 · Local review**
+
+**Recognition and explanation: Pass.** The learner distinguished a position from a time and explained why the mean can hide a long wait. The [third answer](03-abstention-and-latency.md#my-p95-answers) explains why the percentile rule can pass even when an individual request exceeds the limit.
+
+**Application by hand: Pass.** The learner selected rank 19 from 20, read 4.5 s, counted 19/20 at or below that value and identified the 9 s maximum. The [submitted comparison](03-abstention-and-latency.md#mean-p95-and-maximum) also gives the correct mean of 52.4 s ÷ 20 = 2.62 s. The simulated group passes the practice rule. One request misses the individual limit.
+
+**Assistance and limits:** The mentor taught percentiles with another example and provided the ranked data, questions and practice limit. The learner supplied all three answers, comparisons and diagrams. The mentor checked the values after submission. The observations describe requests. Claims about distinct developers require a mapping between users and requests.
+
+**Implementation and live measurement: Not demonstrated.** The simulated exercise validates interpretation only. The project target, workload, sample size, test conditions and failure policy remain open. Official validation belongs to Career Forge.
+
+**Next review:** On the next response, ask the learner to [justify a target](../../chapter-01-project-scope-service-boundaries-and-rag-orchestration/05-success-criteria.md#choosing-a-latency-target) for one developer task and explain what could happen to the slowest requests. Review again on 2026-12-29 with a different sample and a fractional rank.
+
+### Reusable Knowledge
+
+**Concept:** A percentile rule and a limit on every request answer different questions.
+
+**Why:** A passing group can still contain an unacceptable delay.
+
+**How:** Compare the chosen percentile with its limit. Check the maximum separately when the slowest case matters.
+
+**Example:** A team can deliver 99% of alerts on time while one urgent alert arrives late.
+
+**Key Takeaway:** State exactly which requests a timing promise covers.
+
+**Physical notebook:** Use the [simulation](03-abstention-and-latency.md#stripe-latency-simulation) to label the p95 and maximum on the same line.
+
+## Latency target reading
+
+**2026-12-28 · Chapter 1 · Step 4 · Stage 3 · Activity 1 · Local review**
+
+**Recognition and explanation: Pass.** In the [reading response](03-abstention-and-latency.md#my-reading-response), the learner identified the one-minute window and all backend servers. They explained how shared defaults let another engineer interpret the shorter rule consistently.
+
+**Assistance:** The mentor assigned the two [Google SRE examples](https://sre.google/sre-book/service-level-objectives/#defining-objectives-q8sGIbuV) and asked which was easier to test independently. The learner supplied the comparison. The mentor later clarified the difference between counting requests under a limit and reading a percentile from a sorted sample.
+
+**Application and implementation: Not demonstrated in this reading.** The project target remains open. On the next response, review the [two observers](../../chapter-01-project-scope-service-boundaries-and-rag-orchestration/05-success-criteria.md#check-a-timing-rule). Check both individual decisions, the limits of one observation and a clear stop rule before asking for a numerical proposal.
+
+### Reusable Knowledge
+
+**Concept:** A shared default can supply part of a measurement rule.
+
+**Why:** Missing context makes the same sentence mean different things to different teams.
+
+**How:** Ask a second reader which requests, clock and window they would use.
+
+**Example:** A team measuring file delivery defines when a file becomes available to the recipient.
+
+**Key Takeaway:** A reader who has the defaults should reach the same decision as a reader of the full rule.
+
+**Physical notebook:** Reuse the [reading note](03-abstention-and-latency.md#my-reading-response). Add one assumption a second reader would need.
+
+## Understanding the timer
+
+**2026-12-28 · Chapter 1 · Step 4 · Stage 3 · Activity 2 · Local review**
+
+**Recognition and explanation: Pass.** The [learner’s answers](03-abstention-and-latency.md#my-search-answers) distinguish one elapsed time from a measurement window. The learner explained why the sample gives too little information to judge the whole group.
+
+**Application: Pass.** The learner correctly compared 1.8 s with the strict 2 s limit. Their [diagram](03-abstention-and-latency.md#simulated-search-timeline) explicitly shows the 2.3 s miss. They chose submission through visible results and justified that choice from the user's experience.
+
+**Assistance:** The mentor provided the scenario, limits, events and questions. The learner supplied the reasoning and Mermaid source. The mentor corrected the code fence after submission and added the distinction between a sample and a complete one-request window.
+
+**Implementation and live measurement: Not demonstrated.** This review covers simulated reasoning. The [project target](../../../projects/stripe-webhook-assistant/project-spec.md#success-criteria-to-define) remains undecided.
+
+**Next review:** At the next answer, check the [comparison exercise](../../chapter-01-project-scope-service-boundaries-and-rag-orchestration/05-success-criteria.md#compare-two-latency-targets) for the observed share, allowed misses and both decisions. Revisit the timer on 2026-12-29 using a different user task.
+
+### Reusable Knowledge
+
+**Concept:** An individual result contributes one observation to a group decision.
+
+**Why:** A slow request can occur in a group that passes.
+
+**How:** Apply one timer consistently and count the qualifying outcomes in the window.
+
+**Example:** One late train tells us about that trip. The daily punctuality rate needs the day's eligible trips.
+
+**Key Takeaway:** Name the group before interpreting its success rate.
+
+**Physical notebook:** Use the [existing search sketch](03-abstention-and-latency.md#simulated-search-timeline) and add one label for the group decision that remains unknown.
+
+## Comparing latency targets
+
+**2026-12-28 · Chapter 1 · Step 4 · Stage 3 · Activity 3 · Local review**
+
+**Recognition and explanation: Pass.** The learner [explained the difference](03-abstention-and-latency.md#my-exercise-answers) between an observed share and a required share. They held the sample and time limit fixed and identified the stricter percentage as the reason for the different decisions.
+
+**Application by hand: Pass.** The learner calculated 98% and correctly compared two slow previews with allowances of five and one. The [decision diagram](03-abstention-and-latency.md#preview-decision-flow) gives the correct comparisons, pass and fail. Both submitted [formulas](../../chapter-01-project-scope-service-boundaries-and-rag-orchestration/05-success-criteria.md#reusable-knowledge-for-comparing-targets) are correct for a nonempty eligible set and an inclusive minimum share.
+
+**Assistance:** The mentor set the scenario and rules and taught share calculation. The learner supplied the formulas, answers, explanation and flowchart. After submission the mentor checked the arithmetic, changed the code fence and added the fractional example. Independent rounding on a new sample remains to be checked.
+
+**Implementation and live measurement: Not demonstrated.** The exercise used simulated previews. The [assistant’s target](../../../projects/stripe-webhook-assistant/project-spec.md#success-criteria-to-define) remains open.
+
+**Next review:** Evaluate the [first proposal](../../chapter-01-project-scope-service-boundaries-and-rag-orchestration/05-success-criteria.md#draft-a-target) on the next response. Check the developer task, timing boundary, share, limit and justification. On 2026-12-29, revisit a fractional allowance and a duration exactly on the boundary.
+
+### Reusable Knowledge
+
+**Concept:** A group target has a minimum count of timely requests and a maximum count of misses.
+
+**Why:** A rounded display can conceal a small shortfall.
+
+**How:** Verify the pass decision using the exact counts in the [lesson](../../chapter-01-project-scope-service-boundaries-and-rag-orchestration/05-success-criteria.md#reusable-knowledge-for-comparing-targets).
+
+**Example:** A shipping team can compare late parcels against two service tiers using the same delivery log.
+
+**Key Takeaway:** Change one rule at a time to explain a different decision.
+
+**Physical notebook:** Reuse [the two rows](03-abstention-and-latency.md#my-exercise-answers) and circle the column that changed the decision.
+
+## Drafting a latency target
+
+**2026-12-28 · Chapter 1 · Step 4 · Stage 3 · Activity 4 · Local review**
+
+**Recognition and explanation: Pass.** The [learner's reasoning](03-abstention-and-latency.md#my-justification) links the cost of a longer wait to the time budget and occasional delays on complex questions to the required share. The learner recognized that user feedback and real measurements could change both choices.
+
+**Application to a design task: Pass.** The [draft](03-abstention-and-latency.md#failed-delivery-latency-proposal) names one developer task and gives an inclusive minimum share with a strict upper time limit. The learner chose submission through answer and citation availability. The mentor clarified that the client must display the complete result. Approval covers the reasoning exercise only.
+
+**Assistance:** The mentor supplied a sentence frame, the [timer](../../../projects/stripe-webhook-assistant/project-spec.md#response-latency) and earlier practice cases. The learner chose the category, numbers and rationale. After receiving the draft, the mentor drew the diagram and clarified the strict boundary and the lack of a separate maximum for the slowest requests.
+
+**Implementation and validation: Not demonstrated.** No live data or user feedback supports the proposed numbers yet. The [project decisions](../../../projects/stripe-webhook-assistant/project-spec.md#success-criteria-to-define) remain open, including scope across categories, sample size, window, workload, test conditions, error handling and acceptance rules.
+
+**Next review:** Check the learner's [sample size](../../chapter-01-project-scope-service-boundaries-and-rag-orchestration/05-success-criteria.md#choose-a-test-sample), reasoning, allowance and first failing count on the next response. On 2026-12-29, revisit the strict boundary and ask what evidence could change the proposal.
+
+### Reusable Knowledge
+
+**Concept:** A target is a hypothesis about an acceptable wait.
+
+**Why:** A plausible time budget still needs evidence from the task.
+
+**How:** Describe the user's next action and name what would make the team reconsider its assumptions.
+
+**Example:** A driver may leave a pickup point before the app finishes displaying the collection code.
+
+**Key Takeaway:** Separate the quality of a proposal from evidence that the service meets it.
+
+**Physical notebook:** Use the [existing proposal](03-abstention-and-latency.md#failed-delivery-latency-proposal) and add only the action a delay would interrupt.
+
+## Choosing a test sample
+
+**2026-12-28 · Chapter 1 · Step 4 · Stage 3 · Activity 5 · Local technical review**
+
+**Recognition and explanation: Pass.** The learner [justified the proposed count](03-abstention-and-latency.md#why-i-chose-100-requests) in terms of resolution, cost and the opportunity to observe occasional delays. They distinguished repetitions from distinct questions and recognized that the selected workload affects what readers can conclude. The learner correctly limited the [200-point reference](../../chapter-01-project-scope-service-boundaries-and-rag-orchestration/05-success-criteria.md#sample-size-references) to a CloudWatch alarm setting.
+
+**Application by hand: Pass.** For 100 completed requests, one changed outcome moves the timely share by one percentage point. The [learner's calculation](03-abstention-and-latency.md#my-calculations) correctly gives 95 timely requests and five allowed misses. Changing a sixth request to a miss gives 94%, which fails the proposed share rule. All four rows in the [boundary table](03-abstention-and-latency.md#acceptance-boundary) agree with the [decision flow](03-abstention-and-latency.md#sample-evaluation-flow). The submission correctly counts 5,000 ms as a miss.
+
+**Validation and assistance:** The learner chose the initial count, drafted the tables and charts, supplied the references and applied the formulas after instruction on rounding. The mentor assigned the category and completion assumption, checked all six comparison rows and four decisions using exact counts, and checked the floor and ceiling identities on 5,000 sample and share combinations. The mentor clarified units, notation and the difference between a time-limit miss and a failed request.
+
+**Implementation and production reliability: Not demonstrated.** No requests were sent to the assistant. The [initial run size](../../../projects/stripe-webhook-assistant/project-spec.md#proposed-latency-sample) is a proposal. The final time and share, sample composition, measurement conditions, error policy, handling of incomplete responses, timeouts and full acceptance criteria are pending.
+
+**Next review:** Check the learner’s [workload mix](../../chapter-01-project-scope-service-boundaries-and-rag-orchestration/05-success-criteria.md#define-the-workload) on the next response. Verify distinct questions, runs per question, total count, rationale and limitations. On 2026-12-29, ask for a fresh fractional allowance and strict time boundary. Revisit on 2026-12-31 with a repeated-question scenario.
+
+### Reusable Knowledge
+
+**Concept:** A result can be precise about a narrow sample and tell us little about broader usage.
+
+**Why:** Repetitions can increase the count while leaving important tasks untested.
+
+**How:** Report sample count, task mix and repetitions alongside each measured share.
+
+**Example:** Reprinting the same shipping label tests one template. Other label formats can take longer.
+
+**Key Takeaway:** Size and coverage answer different questions.
+
+**Physical notebook:** Use [the earlier table](03-abstention-and-latency.md#my-exercise-answer) and add only the difference between a request and a distinct question.
+
+## Choosing the question mix
+
+**2026-12-28 · Chapter 1 · Step 4 · Stage 3 · Activity 6A · Local review**
+
+**Recognition and explanation: Pass.** The learner [explained their choice of tasks and repetitions](03-abstention-and-latency.md#my-justification-and-limitation). They identified a scope limitation in the submitted fragment. The attachment ends mid-sentence. The complete material already states that the workload covers only failed-delivery troubleshooting and that the documentation must be checked against the future index.
+
+**Application to test design: Pass.** The [distribution](03-abstention-and-latency.md#proposed-workload-distribution) allocates 40, 30 and 30 assistant requests. [FD-01 through FD-20](03-abstention-and-latency.md#candidate-evaluation-questions) cover diagnosis, retry behavior and outage recovery. FD-20 requires reasoning about several pieces of evidence. The learner explained why repeating prompts can reveal variation and distinguished these runs from webhook retries.
+
+**Evidence and assistance:** The mentor supplied the category constraint, sample exercise and prior formula guidance. The learner supplied the question bank, counts, scenarios, references and three diagrams. The mentor checked 20 unique IDs and question texts, scenario totals, five runs per question, eight links across three listed pages and agreement with the table and diagrams. The mentor clarified that separate submissions can share state. The weights express a synthetic mix.
+
+**Implementation and live measurement: Not demonstrated.** The [proposed workload](../../../projects/stripe-webhook-assistant/project-spec.md#proposed-latency-sample) awaits a corpus snapshot, passage checks, controlled conditions and failure rules. The design review gives no measured performance or production traffic estimate.
+
+**Next review:** At the next answer, evaluate [Activity 6B](../../chapter-01-project-scope-service-boundaries-and-rag-orchestration/05-success-criteria.md#set-the-test-conditions) for repeatability, the timer and window rule, environment, concurrency, cache, order and one residual bias. On 2026-12-29, ask how five repetitions could affect each other. On 2026-12-31, revisit a different prompt mix with the same total.
+
+### Reusable Knowledge
+
+**Concept:** Coverage and frequency describe different properties of a workload.
+
+**Why:** An overall result can hide slow cases in one group.
+
+**How:** Check question IDs, runs and scenario totals. Report results for each group as well as the whole test.
+
+**Example:** A document search benchmark can include both exact titles and questions that need multiple sources.
+
+**Key Takeaway:** A test can cover relevant tasks while their real-world frequency remains unknown.
+
+**Physical notebook:** Reuse the [learner’s table](03-abstention-and-latency.md#proposed-workload-distribution) and mark which scenario needs multiple sources.
+
+## Reviewing test conditions
+
+**2026-12-28 · Chapter 1 · Step 4 · Stage 3 · Activity 6B · Local review completed after the continuation**
+
+**Recognition and explanation: Pass.** The learner’s [five decisions](03-abstention-and-latency.md#my-five-test-conditions) include a window that retains slow cases, a versioned environment, concurrency one, cache controls and seeded rounds. They distinguish local execution from remote inference and recognize the limited scope of a single-user baseline.
+
+**Application to test planning: Pass for the schedule and timer.** The [submission](03-abstention-and-latency.md#measurement-boundaries) separates 20 preliminary requests from five measured rounds of 20. It defines a strict 5,000 ms boundary for the exercise and uses a client-side monotonic timer through visible completion. In the original diagram, take the timestamp at submission. Waiting until after dispatch loses part of the user wait. See the [review](03-abstention-and-latency.md#mentor-review-of-the-test-conditions).
+
+**Assistance:** The mentor provided the previous mix, timer and exercise questions. The learner proposed five conditions, provided four diagrams and supplied the [bias analysis](03-abstention-and-latency.md#my-bias-analysis) in the second attachment. The first file stopped mid-table. The mentor annotated the timing events, explained the limits of replaying a seed and checked both new diagrams against the draft.
+
+**Design application and bias analysis: Pass.** The learner explains how omitting initialization can make a first visit look faster and how a local, sequential run can understate the waits of remote or concurrent users. They limit the claim to a warmed single-user baseline. They separate initialized infrastructure from result reuse, describe five shuffled rounds and save the order for comparisons. Their explanation satisfies the remaining design criterion.
+
+**Implementation and benchmark results: Not demonstrated.** No assistant test ran. Cache state, replay artifacts, model availability and the client timer still need implementation evidence. The [numerical objective and error policy](../../../projects/stripe-webhook-assistant/project-spec.md#success-criteria-to-define) remain open.
+
+**Follow-up:** [Activity 7](#latency-run-review) applies the timer to the six cases. Revisit the cache comparison on 2026-12-29 as planned.
+
+### Reusable Knowledge
+
+**Concept:** A reproducible schedule specifies the inputs and their order.
+
+**Why:** It helps a reviewer tell which waits belong to the same phase and task.
+
+**How:** Compare the saved IDs, round numbers, measurement events and configuration across runs.
+
+**Example:** An image resize service can reuse open files even when it recomputes thumbnails.
+
+**Key Takeaway:** Record both the planned conditions and the observed state.
+
+**Physical notebook:** Reuse the [existing five rows](03-abstention-and-latency.md#my-five-test-conditions). Add only one condition that could change how you interpret a measured time.
+
+## Latency run review
+
+**2026-12-28 · Chapter 1 · Step 4 · Stage 3 · Activity 7 · Local review · Pass for simulated reasoning**
+
+**Recognition and explanation: Pass.** The learner defined the eligible event and both counts, distinguished a strict objective from an operational deadline, and kept citation presence separate from citation support. Their [written explanation](03-abstention-and-latency.md#my-completion-rule-and-final-explanation) connects the result to the developer's wait.
+
+**Application by hand: Pass.** I checked all six groups in the [submitted table](03-abstention-and-latency.md#my-completed-evaluation-table). All 100 measured questions remain eligible. The two results at the exact limit, two fast errors, one timeout and one incomplete response together contribute six misses. The single recovered request retains its submission ID and original clock. The first failed attempt and the retry bring the measured attempt count to 101. The clock stops at 4.8 s for the complete recovered answer. The 20 preliminary questions are outside the measured window.
+
+**Calculation and decision: Pass.** The learner correctly counts 93 direct successes and one recovered success. The unrounded 94/100 misses the proposed objective by one percentage point. The [five-miss allowance](03-abstention-and-latency.md#my-error-budget) is exceeded by one. Consumption is 120%. The exercise verdict is **FAIL**. The learner explicitly separated the 8 s exercise deadline and the alternatives in the time illustration from the [project decisions](../../../projects/stripe-webhook-assistant/project-spec.md#success-criteria-to-define).
+
+**Assistance and limitations:** The mentor supplied the hypothetical cases, existing draft and counting prompts. The learner supplied the first complete table, reasoning, vocabulary, calculations, diagrams and budget interpretation. The mentor independently checked the arithmetic and boundary cases, adapted the generic flow for Lesson 5, reconciled the extra internal attempt and adjusted timeline labels and layout. The exercise did not assign a production window or client timeout.
+
+**Implementation and live performance: Not demonstrated.** The application has no measured result here. This paper exercise supports a local pass for Activity 7 only. The [draft scoring rule](../../../projects/stripe-webhook-assistant/project-spec.md#proposed-run-scoring) remains provisional pending final validation.
+
+**Next review:** Check the [final explanation](#final-specification-review) on receipt. On 2026-12-29, revisit one extra on-time answer. On 2026-12-31, ask for a fresh retry example with a different timeout.
+
+### Reusable Knowledge
+
+**Concept:** A user-facing metric counts user operations under one clock per operation.
+
+**Why:** An internal failure can be invisible to the user while still adding delay.
+
+**How:** Check the event ID, eligibility, visible outcome and original elapsed time. Keep attempt details for diagnostics.
+
+**Example:** A search can reconnect to a replica and still deliver one result to one reader.
+
+**Key Takeaway:** Use the right unit for the decision and compare exact counts.
+
+**Physical notebook:** Beside the [simulation](03-abstention-and-latency.md#my-completed-evaluation-table), add only “one user submission → one outcome” and the reason for retaining the original clock.
+
+## Final specification review
+
+**2026-12-28 · Chapter 1 · Step 4 · Stage 3 · Activity 8 · In progress**
+
+**Mentor pre-check:** I found 30 distinct documentation page URLs, five example categories and all four target areas in the [specification checklist](../../../projects/stripe-webhook-assistant/project-spec.md#practice-task-1-review). The [draft timing rule](../../../projects/stripe-webhook-assistant/project-spec.md#proposed-run-scoring) covers failed-delivery questions and requires a complete cited answer in the practice cases. The learner still needs to justify that scope, reconcile required abstentions and define how to handle missing outcomes. Indexing and service behavior need separate implementation evidence.
+
+**Learner explanation: Pending.** Use [one final review](../../chapter-01-project-scope-service-boundaries-and-rag-orchestration/05-success-criteria.md#final-specification-review). Compare the learner’s rationale with each checklist entry. Check population coverage, risk overrides, incomplete run handling and what can be claimed from the design. Keep unresolved choices visible and record mentor support after receiving the [original response](03-abstention-and-latency.md#final-specification-review-preparation). No official submission or completion has been recorded.
+
+**Reusable Knowledge and physical notebook:** Use the [review framework](../../chapter-01-project-scope-service-boundaries-and-rag-orchestration/05-success-criteria.md#reusable-knowledge-for-specification-review). Ask for one scope decision and a rationale. The numerical target remains a draft.
 
 [Chapter guide](../../chapter-01-project-scope-service-boundaries-and-rag-orchestration/README.md) · [Specification](../../../projects/stripe-webhook-assistant/project-spec.md)

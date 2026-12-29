@@ -1,8 +1,8 @@
 # Stripe Webhook Assistant — Scope Draft
 
-[Chapter guide](../../learning/chapter-01-project-scope-service-boundaries-and-rag-orchestration/README.md) · [Project overview](../README.md) · [Initial success criteria](#initial-success-criteria) · [Open decisions](#success-criteria-to-define)
+[Chapter guide](../../learning/chapter-01-project-scope-service-boundaries-and-rag-orchestration/README.md) · [Project overview](../README.md) · [Initial success criteria](#initial-success-criteria) · [Open decisions](#success-criteria-to-define) · [Task 1 review](#practice-task-1-review)
 
-**Draft · Design only.** This is the current specification for Practice Task 1. [See how scope is defined](../../learning/chapter-01-project-scope-service-boundaries-and-rag-orchestration/02-project-scope.md) or [review the proposed checks](../../learning/chapter-01-project-scope-service-boundaries-and-rag-orchestration/05-success-criteria.md).
+**Draft · Design only · Activity 8 review pending.** This is the current specification for Practice Task 1. [See how scope is defined](../../learning/chapter-01-project-scope-service-boundaries-and-rag-orchestration/02-project-scope.md) or [review the proposed checks](../../learning/chapter-01-project-scope-service-boundaries-and-rag-orchestration/05-success-criteria.md).
 
 ## User and problem
 
@@ -105,9 +105,60 @@ Record the score and critical failure count separately. The [learner's rationale
 
 ### Response latency
 
-**Primary metric:** Measure end-to-end latency in milliseconds on the developer's client. Start when the developer submits a question. Stop when the complete answer and all required citations are visible. For an abstention, stop when the full explanation is visible. Check citation quality separately.
+**Per-request metric:** Use one monotonic clock on the developer’s client. Measure from submission to the moment the complete answer and every required citation are visible. For an abstention, measure until the full explanation is visible and label that outcome separately. Check citation support and abstention quality through their own criteria. The [group indicator](#proposed-run-scoring) uses visible completion and elapsed time together.
 
 **Formula:** End-to-end latency = completion time − submission time. Use one monotonic clock on the same client. See the [learner's decision](../../learning/journal/chapter-01/03-abstention-and-latency.md#my-timing-decision) and [timing assessment](../../learning/journal/chapter-01/assessments.md#step-4--response-latency).
+
+#### Proposed latency sample
+
+**Proposed workload · Failed deliveries only.** Plan 100 measured assistant submissions. Use the [20 candidate questions](../../learning/journal/chapter-01/03-abstention-and-latency.md#candidate-evaluation-questions) five times each. Give each submission a distinct ID and link internal attempts to that ID. Follow the [client timer](#response-latency). See the [learner's sample rationale](../../learning/journal/chapter-01/03-abstention-and-latency.md#why-i-chose-100-requests).
+
+| Developer task | Question IDs | Distinct questions | Runs per question | Planned requests | Share |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Delivery failure diagnosis | FD-01 through FD-08 | 8 | 5 | 40 | 40% |
+| Retry behavior | FD-09 through FD-14 | 6 | 5 | 30 | 30% |
+| Outage recovery and duplicate prevention | FD-15 through FD-20 | 6 | 5 | 30 | 30% |
+| **Total** | **FD-01 through FD-20** | **20** | **5** | **100** | **100%** |
+
+**Scope and evidence.** The mix is synthetic. Compare latency by scenario and across the run. Give each submission a question ID, scenario and run number from 1 to 5. Keep assistant repetitions separate from Stripe delivery attempts and any application retries. Shared state can affect repeated timings. Before freezing the set, verify that the [corpus](corpus-sources.md) actually indexed for testing contains evidence for each expected answer. See the [design review](../../learning/journal/chapter-01/03-abstention-and-latency.md#mentor-review-of-the-question-mix).
+
+**Scope boundary:** The [initial draft](../../learning/journal/chapter-01/03-abstention-and-latency.md#failed-delivery-latency-proposal) covers one of five categories. No live measurements are available.
+
+#### Proposed test conditions
+
+**Proposed baseline · Design reviewed locally.** Measure the warmed assistant from the perspective of a single developer using the local client. The [learner's plan](../../learning/journal/chapter-01/03-abstention-and-latency.md#my-five-test-conditions) and [bias analysis](../../learning/journal/chapter-01/03-abstention-and-latency.md#my-bias-analysis) explain why this run could underestimate the wait during a cold start, on a remote connection or under contention. The following choices belong to this project. No benchmark has run.
+
+| Condition | Proposed procedure |
+| --- | --- |
+| Client and environment | Run the client and assistant on the same machine. Freeze and record the [environment and version details](../../learning/journal/chapter-01/03-abstention-and-latency.md#environment-and-version-control) before the run. Record remote dependencies and network conditions. Hardware, model, provider, runtime, index and corpus snapshot identifiers are pending selection or verification. |
+| Warm-up | Label one pass of the 20 distinct questions as warm-up. Exclude those 20 submissions from measured results. Retain initialized connections, loaded components and index state where controllable. Record the observed readiness and any unknown state. |
+| Cache state | Disable generated-answer and query-result reuse where configurable, including during warm-up. The [intended path](../../learning/journal/chapter-01/03-abstention-and-latency.md#warm-state-and-result-caching) runs retrieval, context assembly and generation for each measured submission. Record cache settings and any observed hits per layer. Flag bypassed work or unobservable provider state for review before claiming full pipeline coverage. |
+| Measured order | Prepare one [saved schedule](../../learning/journal/chapter-01/03-abstention-and-latency.md#my-request-order) with the warm-up order followed by five shuffled rounds, each with all 20 distinct IDs once. Record the seed, generator version and question-set revision. Reuse the saved order for comparisons. The seed in the sketch is illustrative. |
+| Concurrency | Use one outstanding assistant request. Execute rounds 1 through 5 sequentially. Record each outcome before the next submission. Repeated questions can share state. |
+| Window and clock | Open the window immediately before measured submission 1. Keep all 100 scheduled requests in the record through their terminal outcomes. Use the [client timer](#response-latency) for each request. Close the window after the last outcome. |
+
+**Accounting:** Separate warm-up and measured submissions. Record phase, round, position, question ID, submission ID, elapsed milliseconds and final outcome. Attach diagnostic attempt traces to that ID. Reconcile scheduled and observed IDs before applying the [draft policy](#proposed-run-scoring).
+
+#### Proposed run scoring
+
+**Activity 7 · Proposed SLO for one run · Pending Activity 8 validation.** At least **95%** of eligible measured submissions should display the complete answer and every required citation in **strictly under 5,000 ms**. This is an initial design for [one failed-delivery run](#proposed-latency-sample) under the [proposed warm conditions](#proposed-test-conditions). The indicator measures the share of timely, complete results directly. The limit, required share and scoring rules are provisional. No live performance is inferred.
+
+1. **Eligible group.** Freeze 100 scheduled IDs for 20 distinct questions, each submitted once per round in five rounds. Exclude all 20 warm-ups. Each original measured submission contributes one event to the denominator, including terminal failures. The simulation requires an answer and citations for every question. Confirm the answerability labels of the candidate prompts before using that same assumption on a real workload.
+2. **Timely completion.** Apply the [original client timer](#response-latency) and the strict limit above. Exactly 5,000 ms misses the limit. A first token alone cannot stop the success timer. Compare original durations before rounding.
+3. **Internal retries.** Reuse the original user submission ID and clock. Include previous attempts and waiting between attempts. Count the final user outcome once, including a recovered answer if it meets every condition. Give each internal attempt its own diagnostic ID. The decision to initiate a retry is separate from this accounting rule.
+4. **Decision.** For a valid run, let `N` count eligible user submissions and `G` count timely complete results. Report `100 × G / N` percent. Check `100 × G ≥ 95 × N` using whole counts. With 100 eligible submissions at least 95 must pass, so the allowance is five misses. Check [run validity](#success-criteria-to-define) before accepting any result.
+
+| Observed client outcome | Proposed treatment for one eligible submission |
+| --- | --- |
+| Complete answer with all required citations | Add one to the total. Add one to the timely count only when the strict limit is met. |
+| Terminal HTTP error without a usable answer | Keep it in the total. Record a miss even if the error appeared quickly. |
+| Incomplete answer or missing mandatory citations | Keep it in the total. Record one miss and the missing components. If citations arrive later, measure through their visible arrival. |
+| Client timeout without a complete result | Keep it in the total. Record one miss with the actual observed termination time. The performance limit does not cancel a request. |
+| Internal failure followed by automatic retry | Keep the original submission in the total once. Score the final visible outcome using total time from submission. |
+
+**Scoring boundaries.** Count each missed submission once, even if several diagnostic labels apply. Citation presence counts toward completion. A citation’s support for the claim belongs to [citation correctness](#citation-correctness). Keep retrieval, grounding and critical checks separate. An abstention has a measurable duration. The simulation has no abstention cases. Review eligibility for [required abstentions](#abstention) before extending this rule to a broader workload.
+
+[Simulated scoring example](../../learning/journal/chapter-01/03-abstention-and-latency.md#simulated-benchmark-run) · [Local reasoning assessment](../../learning/journal/chapter-01/assessments.md#latency-run-review) · [Event-based method](../../learning/chapter-01-project-scope-service-boundaries-and-rag-orchestration/05-success-criteria.md#count-good-and-eligible-events)
 
 #### Two views of the same request
 
@@ -125,7 +176,25 @@ Trace retrieval, context preparation, generation, and delivery for the same requ
 
 ## Success criteria to define
 
-- Response latency: percentile, maximum acceptable time, sample size, workload, test conditions, and handling of incomplete or failed requests.
+- Verify the [question mix](#proposed-latency-sample) against indexed evidence. Confirm the [planned conditions](#proposed-test-conditions) against the actual configuration, saved schedule and execution traces. Review other categories independently.
+- Validate [the draft counting policy](#proposed-run-scoring) in Activity 8. Keep the numerical target and acceptance rules open until review. Decide how invalid warm-ups, interrupted runs, missing telemetry, unexpected cache hits and workloads with required abstentions affect run validity. Do not drop failures after seeing the results.
+- Define the operational timeout, retry policy and cancellation handling separately before implementation. The 8 s timeout belongs only to the [simulated comparison](../../learning/journal/chapter-01/03-abstention-and-latency.md#latency-target-versus-timeout). No client or production timeout has been selected.
+
+## Practice Task 1 review
+
+**Activity 8 · Mentor pre-check · Awaiting learner validation.** Career Forge asks for a short project definition with initial targets. The rows below distinguish draft evidence from decisions awaiting review. No live measurements are needed to describe an initial design.
+
+| Requirement | Evidence in this draft | Final check |
+| --- | --- | --- |
+| Narrow use case | [User and problem](#user-and-problem) | Confirm the user task and exclusion. |
+| 30–100 technical documents | [Corpus](#corpus) and [source list](corpus-sources.md) | The draft lists 30 distinct page URLs. Review page boundaries separately from future indexing evidence. |
+| Five categories | [User question categories](#user-question-categories) | All five have example questions and sources. The proposed timing sample covers one. |
+| Retrieval usefulness | [Recall at five](#initial-success-criteria) | Explain the unrounded mean, threshold and critical-miss override. |
+| Citation correctness | [Claim and citation pairs](#citation-correctness) | Explain both the overall threshold and the critical rule. |
+| Abstention | [Evidence groups](#abstention) | Check the different denominators and critical safeguards. |
+| Latency | [Counting policy](#proposed-run-scoring) | Defend or revise the scope, numbers and run validity rules. Distinguish a proposed paper test from live measurement. |
+
+[Review prompt](../../learning/chapter-01-project-scope-service-boundaries-and-rag-orchestration/05-success-criteria.md#final-specification-review) · [Local evidence review](../../learning/journal/chapter-01/assessments.md#final-specification-review). Keep Practice Task 1 open for validation.
 
 ## Reusable Knowledge
 
